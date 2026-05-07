@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive web application explaining Operating System Deadlock and simulating a Resource Allocation Graph.">
+    <title>OS Deadlock Simulation & Theory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">DEADLOCK</div>
+        <ul class="nav-links">
+            <li><a href="#landing">Home</a></li>
+            <li><a href="#theory">Theory</a></li>
+            <li><a href="#simulation">Simulation</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Page 1: Landing Page -->
+        <section id="landing" class="full-screen">
+            <div class="title-container">
+                <h1 class="main-title">DEADLOCK</h1>
+                <p class="subtitle">A visual exploration of resource contention.</p>
+            </div>
+            <a href="#theory" class="scroll-indicator">
+                <div class="mouse">
+                    <div class="wheel"></div>
+                </div>
+                <span>Scroll Down</span>
+            </a>
+        </section>
+
+        <!-- Page 2: Theory & Necessary Conditions -->
+        <section id="theory" class="full-screen">
+            <div class="theory-content">
+                <div class="definition-section">
+                    <h2>What is a Deadlock?</h2>
+                    <p class="definition-text">A situation in an operating system where a set of processes are blocked permanently because each process is holding a resource and waiting to acquire another resource that is currently being held by another process in the set.</p>
+                </div>
+
+                <h3>The Four Necessary Conditions</h3>
+                <p class="coffman-subtitle">Also known as Coffman Conditions. All four must be true simultaneously for a deadlock to occur.</p>
+                
+                <div class="cards-grid">
+                    <div class="card" id="card-mutual-exclusion">
+                        <div class="card-icon">🔒</div>
+                        <h4>Mutual Exclusion</h4>
+                        <p>At least one resource must be held in a non-sharable mode.</p>
+                        <div class="example"><strong>Example:</strong> A printer can only be used by one process at a time.</div>
+                    </div>
+                    
+                    <div class="card" id="card-hold-and-wait">
+                        <div class="card-icon">⏳</div>
+                        <h4>Hold and Wait</h4>
+                        <p>A process is holding at least one resource and requesting additional resources held by other processes.</p>
+                        <div class="example"><strong>Example:</strong> Holding the CPU while waiting for a file download.</div>
+                    </div>
+                    
+                    <div class="card" id="card-no-preemption">
+                        <div class="card-icon">🛑</div>
+                        <h4>No Preemption</h4>
+                        <p>Resources cannot be forcibly taken away; they must be released voluntarily after the process finishes.</p>
+                        <div class="example"><strong>Example:</strong> The OS cannot yank a CD-ROM drive from a burning software.</div>
+                    </div>
+                    
+                    <div class="card" id="card-circular-wait">
+                        <div class="card-icon">🔄</div>
+                        <h4>Circular Wait</h4>
+                        <p>A closed chain of processes exists, where each process holds a resource needed by the next.</p>
+                        <div class="example"><strong>Example:</strong> Process A waits for B, B waits for C, and C waits for A.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 3: Interactive Simulation -->
+        <section id="simulation" class="full-screen sim-page">
+            <div class="sim-dashboard">
+                <!-- Left Sidebar: Controls -->
+                <aside class="sim-controls-panel card-white">
+                    <h2 class="panel-title">Controls</h2>
+                    
+                    <div class="control-group toggle-group">
+                        <button class="btn-toggle active" id="btn-all-cond">All Conditions</button>
+                        <button class="btn-toggle" id="btn-indiv">Individual</button>
+                    </div>
+
+                    <div class="control-group action-buttons">
+                        <button id="btn-start" class="btn-action btn-light-blue">
+                            <span class="icon">▶</span> Start Simulation
+                        </button>
+                        <button id="btn-pause" class="btn-action btn-green">
+                            <span class="icon">⏸</span> Pause
+                        </button>
+                        <button id="btn-reset" class="btn-action btn-orange">
+                            <span class="icon">🔄</span> Reset
+                        </button>
+                    </div>
+
+                    <div class="control-group input-group">
+                        <label for="num-processes">Number of Processes:</label>
+                        <select id="num-processes" class="form-select">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group input-group">
+                        <label for="num-resources">Number of Resources:</label>
+                        <select id="num-resources" class="form-select">
+                            <option value="1">1</option>
+                            <option value="2" selected>2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group input-group">
+                        <label for="sim-speed">Simulation Speed:</label>
+                        <input type="range" id="sim-speed" min="0.5" max="2" step="0.5" value="1">
+                        <div class="speed-label" id="speed-label-text">1x</div>
+                    </div>
+
+                    <div class="control-group radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="deadlock" checked>
+                            Demonstrate Deadlock
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="prevention">
+                            Show Prevention
+                        </label>
+                    </div>
+                </aside>
+
+                <!-- Center: Graph -->
+                <main class="sim-graph-panel card-white">
+                    <div class="graph-header">
+                        <div class="time-display">Time: <span id="sim-time-header">0</span></div>
+                    </div>
+                    <div id="graph-container" class="graph-container-inner">
+                        <svg id="arrows-svg"></svg>
+                        <!-- Nodes injected here -->
+                    </div>
+                </main>
+
+                <!-- Right Sidebar: Status & Logs -->
+                <aside class="sim-status-panel">
+                    <div class="status-card card-white">
+                        <h3 class="panel-title">System Status</h3>
+                        <div class="status-box">
+                            Running Time: <span id="sim-time-status">0</span>
+                        </div>
+                    </div>
+
+                    <div class="conditions-card card-white">
+                        <h3 class="panel-title">Deadlock Conditions</h3>
+                        <ul class="condition-list">
+                            <li>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="cond-mutex" disabled>
+                                    <span class="checkmark"></span>
+                                    <div class="cond-text">
+                                        <strong>1. Mutual Exclusion</strong>
+                                        <span>Only one process can hold a resource</span>
+                                    </div>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="cond-holdwait" disabled>
+                                    <span class="checkmark"></span>
+                                    <div class="cond-text">
+                                        <strong>2. Hold and Wait</strong>
+                                        <span>Processes hold resources while waiting</span>
+                                    </div>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="cond-nopreempt" disabled>
+                                    <span class="checkmark"></span>
+                                    <div class="cond-text">
+                                        <strong>3. No Preemption</strong>
+                                        <span>Resources cannot be forcibly taken</span>
+                                    </div>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="cond-circular" disabled>
+                                    <span class="checkmark"></span>
+                                    <div class="cond-text">
+                                        <strong>4. Circular Wait</strong>
+                                        <span>Circular dependency in wait graph</span>
+                                    </div>
+                                </label>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="log-card card-white">
+                        <h3 class="panel-title">Event Log</h3>
+                        <div class="log-container">
+                            <ul id="event-log">
+                                <li>Simulation ready. Click 'Start Simulation' to begin.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js?v=3"></script>
+</body>
+</html>
